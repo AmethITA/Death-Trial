@@ -32,7 +32,6 @@ public final class ReturnTotemItem extends Item {
             return InteractionResult.SUCCESS;
         }
 
-        // L'Ultima Prova non può essere aggirata usando questo oggetto.
         if (serverPlayer.level().dimension().equals(DeathTrialEvents.LAST_TRIAL)
                 || serverPlayer.getPersistentData().getBoolean("deathtrial_in_trial").orElse(false)
                 || serverPlayer.getPersistentData().getBoolean("deathtrial_failed").orElse(false)) {
@@ -40,8 +39,23 @@ public final class ReturnTotemItem extends Item {
             return InteractionResult.FAIL;
         }
 
-        var server = serverPlayer.level().getServer();
-        var respawnConfig = serverPlayer.getRespawnConfig();
+        returnToSpawn(serverPlayer);
+        if (!serverPlayer.getAbilities().instabuild) {
+            stack.shrink(1);
+        }
+        serverPlayer.getCooldowns().addCooldown(stack, 30);
+        serverPlayer.sendSystemMessage(Component.translatable("deathtrial.return_totem.used"));
+        return InteractionResult.SUCCESS;
+    }
+
+    /**
+     * Teletrasporta il giocatore al punto di respawn impostato: letto, se presente,
+     * oppure spawn del mondo. Usato sia con il click manuale sia all'attivazione
+     * automatica del totem durante un danno letale.
+     */
+    public static void returnToSpawn(ServerPlayer player) {
+        var server = player.level().getServer();
+        var respawnConfig = player.getRespawnConfig();
         ServerLevel destination;
         BlockPos spawnPos;
         float yaw;
@@ -68,29 +82,19 @@ public final class ReturnTotemItem extends Item {
             pitch = worldSpawn.pitch();
         }
 
-        // Teletrasporta appena sopra il blocco di spawn (letto o spawn del mondo).
         double x = spawnPos.getX() + 0.5D;
         double y = spawnPos.getY() + 1.0D;
         double z = spawnPos.getZ() + 0.5D;
-        serverPlayer.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
-        serverPlayer.setDeltaMovement(Vec3.ZERO);
-        serverPlayer.fallDistance = 0.0F;
+        player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.fallDistance = 0.0F;
 
-        // Animazione vanilla del Totem della Non-Morte e relativo suono.
-        destination.broadcastEntityEvent(serverPlayer, (byte) 35);
-        serverPlayer.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
+        destination.broadcastEntityEvent(player, (byte) 35);
+        player.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
 
-        // Polvere rossa e nera: in 26.3 DustParticleOptions riceve il colore RGB packed.
         DustParticleOptions redDust = new DustParticleOptions(0xF20A18, 1.25F);
         DustParticleOptions blackDust = new DustParticleOptions(0x050506, 1.35F);
         destination.sendParticles(redDust, x, y + 0.7D, z, 42, 0.65D, 0.9D, 0.65D, 0.08D);
         destination.sendParticles(blackDust, x, y + 0.7D, z, 34, 0.7D, 0.85D, 0.7D, 0.06D);
-
-        if (!serverPlayer.getAbilities().instabuild) {
-            stack.shrink(1);
-        }
-        serverPlayer.getCooldowns().addCooldown(stack, 30);
-        serverPlayer.sendSystemMessage(Component.translatable("deathtrial.return_totem.used"));
-        return InteractionResult.SUCCESS;
     }
 }
