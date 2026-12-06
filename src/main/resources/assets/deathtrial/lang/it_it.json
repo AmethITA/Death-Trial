@@ -4,7 +4,7 @@
   "deathtrial.message.cannot_leave": "Non puoi lasciare l'Ultima Prova prima di averla completata.",
   "deathtrial.message.failed": "Hai esaurito tutte e quattro le occasioni. Questo mondo è perduto.",
   "deathtrial.message.world_locked": "Questo mondo è perduto: hai esaurito tutte e quattro le occasioni.",
-  "deathtrial.message.victory": "Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità.",
+  "deathtrial.message.victory": "Hai superato l'Ultima Prova. Ti è stata concessa un'altra occasione.",
   "item.deathtrial.return_totem": "Totem del Ritorno",
   "deathtrial.return_totem.used": "Il Totem del Ritorno ti ha riportato al tuo punto di rinascita.",
   "deathtrial.return_totem.blocked": "Non puoi usare il Totem del Ritorno durante l'Ultima Prova.",
@@ -12,5 +12,6 @@
   "deathtrial.message.opportunity_1": "Ti abbiamo concesso la prima occasione. Non sprecarla!",
   "deathtrial.message.opportunity_2": "Ti abbiamo dato una seconda occasione. Dimostraci che puoi farcela!",
   "deathtrial.message.opportunity_3": "Questa è la tua terza occasione. Stai attento!",
-  "deathtrial.message.opportunity_4": "Questa è la tua quarta e ultima occasione. Se morirai ancora, perderai questo mondo!"
+  "deathtrial.message.opportunity_4": "Questa è la tua quarta e ultima occasione. Se morirai ancora, perderai questo mondo!",
+  "deathtrial.message.stage_progress": "Livello %1$s/10"
 }
