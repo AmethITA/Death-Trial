@@ -96,11 +96,6 @@ public final class DeathTrialEvents {
             return;
         }
 
-        if (player.getY() < 45.0D) {
-            player.teleportTo((ServerLevel) player.level(), 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
-            player.setDeltaMovement(Vec3.ZERO);
-        }
-
         if (player.getX() >= 53.0D && player.getY() >= 75.0D) completeTrial(player);
     }
 
@@ -167,12 +162,6 @@ public final class DeathTrialEvents {
         for (int[] jump : jumps) placePlatform(level, platform, jump[0], jump[1], jump[2], jump[3], jump[3]);
         placePlatform(level, goal, 52, 77, 0, 3, 3);
 
-        for (int x = -8; x <= 62; x++) {
-            for (int z = -8; z <= 8; z++) {
-                BlockPos floor = new BlockPos(x, 40, z);
-                if (level.getBlockState(floor).isAir()) level.setBlock(floor, Blocks.BARRIER.defaultBlockState(), 3);
-            }
-        }
     }
 
     private static void placePlatform(ServerLevel level, BlockState state, int x, int y, int z, int width, int depth) {
