@@ -7,5 +7,6 @@
   "deathtrial.message.victory": "Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità.",
   "item.deathtrial.return_totem": "Totem del Ritorno",
   "deathtrial.return_totem.used": "Il Totem del Ritorno ti ha riportato al tuo punto di rinascita.",
-  "deathtrial.return_totem.blocked": "Non puoi usare il Totem del Ritorno durante l'Ultima Prova."
+  "deathtrial.return_totem.blocked": "Non puoi usare il Totem del Ritorno durante l'Ultima Prova.",
+  "itemGroup.deathtrial.last_trial": "L'Ultima Prova"
 }
