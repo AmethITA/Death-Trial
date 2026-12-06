@@ -1,3 +1,8 @@
 {
-  "deathtrial.dimension.last_trial": "The Last Trial"
+  "deathtrial.dimension.last_trial": "L'Ultima Prova",
+  "deathtrial.message.entered": "La tua prima morte ti ha condotto nell'Ultima Prova. Completa il parkour per ottenere una seconda possibilità.",
+  "deathtrial.message.cannot_leave": "Non puoi lasciare l'Ultima Prova prima di averla completata.",
+  "deathtrial.message.failed": "Hai fallito l'Ultima Prova.",
+  "deathtrial.message.world_locked": "Questo mondo è bloccato: hai fallito l'Ultima Prova.",
+  "deathtrial.message.victory": "Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità."
 }
