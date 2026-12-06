@@ -164,32 +164,26 @@ public final class DeathTrialEvents {
         BlockPos marker = new BlockPos(0, 62, 0);
         if (level.getBlockState(marker).is(Blocks.BEDROCK)) return;
 
-        BlockState[] levelBlocks = {
-                Blocks.WHITE_CONCRETE.defaultBlockState(),
-                Blocks.ORANGE_CONCRETE.defaultBlockState(),
-                Blocks.YELLOW_CONCRETE.defaultBlockState(),
-                Blocks.LIME_CONCRETE.defaultBlockState(),
-                Blocks.CYAN_CONCRETE.defaultBlockState(),
-                Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),
-                Blocks.BLUE_CONCRETE.defaultBlockState(),
-                Blocks.PURPLE_CONCRETE.defaultBlockState(),
-                Blocks.MAGENTA_CONCRETE.defaultBlockState(),
-                Blocks.RED_CONCRETE.defaultBlockState()
-        };
-        int[] baseHeights = {64, 64, 65, 64, 65, 65, 66, 65, 66, 65};
-        int[] heightPattern = {0, 0, 1, 0};
+        BlockState platform = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
+        BlockState separator = Blocks.GOLD_BLOCK.defaultBlockState();
 
-        // Dieci livelli nella stessa dimensione: piattaforme ampie e salti di soli due blocchi.
+        // Dieci livelli consecutivi nella stessa dimensione.
+        // Ogni livello ha quattro piattaforme larghe, con piccoli salti facili.
         for (int stage = 0; stage < 10; stage++) {
             int startX = stage * 24;
-            for (int platform = 0; platform < 4; platform++) {
-                int x = startX + platform * 6;
-                int y = baseHeights[stage] + heightPattern[platform];
-                placePlatform(level, levelBlocks[stage], x, y, -1, 4, 4);
+            int baseY = 64 + (stage % 3 == 2 ? 1 : 0);
+            for (int platformIndex = 0; platformIndex < 4; platformIndex++) {
+                int x = startX + platformIndex * 6;
+                int y = baseY + (platformIndex % 2);
+                placePlatform(level, platform, x, y, -1, 4, 4);
+            }
+            // Striscia dorata di separazione tra un livello e il successivo.
+            if (stage < 9) {
+                placePlatform(level, separator, startX + 22, 63, -1, 2, 4);
             }
         }
 
-        placePlatform(level, Blocks.GOLD_BLOCK.defaultBlockState(), 240, 65, -1, 6, 4);
+        placePlatform(level, separator, 240, 65, -1, 6, 4);
         level.setBlock(marker, Blocks.BEDROCK.defaultBlockState(), 3);
     }
 
