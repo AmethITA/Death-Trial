@@ -28,6 +28,7 @@ public final class DeathTrialEvents {
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(DeathTrial.MOD_ID, "last_trial"));
     private static final String IN_TRIAL = "deathtrial_in_trial";
     private static final String FAILED = "deathtrial_failed";
+    private static final String DEATH_COUNT = "deathtrial_death_count";
     private static final String STAGE = "deathtrial_stage";
     private static final String RETURN_DIMENSION = "deathtrial_return_dimension";
     private static final String RETURN_X = "deathtrial_return_x";
@@ -43,18 +44,23 @@ public final class DeathTrialEvents {
     public void onDeath(LivingDeathEvent event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
 
-        if (player.level().dimension().equals(LAST_TRIAL)) {
-            event.setCanceled(true);
-            failTrial(player);
-            return;
-        }
-
-        if (player.getPersistentData().getBoolean(FAILED).orElse(false)) {
+        var data = player.getPersistentData();
+        if (data.getBoolean(FAILED).orElse(false)) {
             event.setCanceled(true);
             player.connection.disconnect(Component.translatable("deathtrial.message.world_locked"));
             return;
         }
 
+        // Il mondo concede quattro occasioni: la quinta morte lo rende perduto.
+        int deaths = data.getInt(DEATH_COUNT).orElse(0) + 1;
+        data.putInt(DEATH_COUNT, deaths);
+        if (deaths > 4) {
+            event.setCanceled(true);
+            failTrial(player);
+            return;
+        }
+
+        boolean alreadyInTrial = player.level().dimension().equals(LAST_TRIAL);
         ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
         if (trial == null) {
             DeathTrial.LOGGER.error("Dimensione deathtrial:last_trial non caricata. Controlla i file datapack della mod.");
@@ -62,8 +68,11 @@ public final class DeathTrialEvents {
         }
 
         event.setCanceled(true);
-        saveReturnPosition(player);
-        startTrial(player, trial);
+        // Se muori durante il parkour, mantieni il punto di ritorno originale.
+        if (!alreadyInTrial) {
+            saveReturnPosition(player);
+        }
+        startTrial(player, trial, deaths);
     }
 
     @SubscribeEvent
@@ -106,7 +115,7 @@ public final class DeathTrialEvents {
             ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
             data.putBoolean(TOTEM_PENDING, false);
             if (trial != null) {
-                startTrial(player, trial);
+                startTrial(player, trial, data.getInt(DEATH_COUNT).orElse(1));
             } else {
                 DeathTrial.LOGGER.error("Dimensione deathtrial:last_trial non caricata. Impossibile avviare la prova dopo il Totem.");
             }
@@ -210,7 +219,7 @@ public final class DeathTrialEvents {
         data.putFloat(RETURN_PITCH, player.getXRot());
     }
 
-    private static void startTrial(ServerPlayer player, ServerLevel trial) {
+    private static void startTrial(ServerPlayer player, ServerLevel trial, int deathCount) {
         var data = player.getPersistentData();
         data.putBoolean(IN_TRIAL, true);
         data.putInt(STAGE, 0);
@@ -221,7 +230,8 @@ public final class DeathTrialEvents {
         buildCourse(trial);
         player.teleportTo(trial, 0.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
         player.setDeltaMovement(Vec3.ZERO);
-        player.sendSystemMessage(Component.translatable("deathtrial.message.entered"));
+        player.sendSystemMessage(Component.translatable("deathtrial.message.opportunity_" + deathCount)
+                .withStyle(ChatFormatting.YELLOW));
         player.sendSystemMessage(Component.literal("Livello 1/10").withStyle(ChatFormatting.GOLD));
     }
 
