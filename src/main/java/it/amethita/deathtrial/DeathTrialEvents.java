@@ -48,7 +48,7 @@ public final class DeathTrialEvents {
 
         if (player.getPersistentData().getBoolean(FAILED).orElse(false)) {
             event.setCanceled(true);
-            player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
+            player.connection.disconnect(Component.translatable("deathtrial.message.world_locked"));
             return;
         }
 
@@ -74,7 +74,7 @@ public final class DeathTrialEvents {
         buildCourse(trial);
         player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
         player.setDeltaMovement(Vec3.ZERO);
-        player.sendSystemMessage(Component.literal("La tua prima morte ti ha condotto a The Last Trial. Completa il parkour per ottenere una seconda possibilità."));
+        player.sendSystemMessage(Component.translatable("deathtrial.message.entered"));
     }
 
     @SubscribeEvent
@@ -83,7 +83,7 @@ public final class DeathTrialEvents {
         var data = player.getPersistentData();
 
         if (data.getBoolean(FAILED).orElse(false)) {
-            player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
+            player.connection.disconnect(Component.translatable("deathtrial.message.world_locked"));
             return;
         }
         if (!data.getBoolean(IN_TRIAL).orElse(false)) return;
@@ -92,7 +92,7 @@ public final class DeathTrialEvents {
             ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
             if (trial != null) {
                 player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
-                player.sendSystemMessage(Component.literal("Non puoi lasciare The Last Trial prima di averla completata."));
+                player.sendSystemMessage(Component.translatable("deathtrial.message.cannot_leave"));
             }
             return;
         }
@@ -103,7 +103,7 @@ public final class DeathTrialEvents {
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
         if (event.getEntity() instanceof ServerPlayer player && player.getPersistentData().getBoolean(FAILED).orElse(false)) {
-            player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
+            player.connection.disconnect(Component.translatable("deathtrial.message.world_locked"));
         }
     }
 
@@ -129,7 +129,7 @@ public final class DeathTrialEvents {
     private static void failTrial(ServerPlayer player) {
         player.getPersistentData().putBoolean(FAILED, true);
         player.getPersistentData().putBoolean(IN_TRIAL, false);
-        player.connection.disconnect(Component.literal("Hai fallito l'Ultima Prova.").withStyle(ChatFormatting.DARK_RED));
+        player.connection.disconnect(Component.translatable("deathtrial.message.failed").withStyle(ChatFormatting.DARK_RED));
     }
 
     private static void completeTrial(ServerPlayer player) {
@@ -148,7 +148,7 @@ public final class DeathTrialEvents {
         player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
         player.setHealth(player.getMaxHealth());
         player.setDeltaMovement(Vec3.ZERO);
-        player.sendSystemMessage(Component.literal("Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità.").withStyle(ChatFormatting.DARK_RED));
+        player.sendSystemMessage(Component.translatable("deathtrial.message.victory").withStyle(ChatFormatting.DARK_RED));
     }
 
     private static void buildCourse(ServerLevel level) {
