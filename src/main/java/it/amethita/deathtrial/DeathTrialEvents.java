@@ -87,7 +87,7 @@ public final class DeathTrialEvents {
         if (!data.getBoolean(IN_TRIAL).orElse(false)) return;
 
         if (!player.level().dimension().equals(LAST_TRIAL)) {
-            ServerLevel trial = player.getServer().getLevel(LAST_TRIAL);
+            ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
             if (trial != null) {
                 buildCourse(trial);
                 player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
@@ -135,9 +135,9 @@ public final class DeathTrialEvents {
         var data = player.getPersistentData();
         data.putBoolean(IN_TRIAL, false);
         Identifier dimensionId = Identifier.tryParse(data.getString(RETURN_DIMENSION).orElse(""));
-        ServerLevel destination = dimensionId == null ? player.getServer().overworld()
-                : player.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dimensionId));
-        if (destination == null) destination = player.getServer().overworld();
+        ServerLevel destination = dimensionId == null ? player.level().getServer().overworld()
+                : player.level().getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dimensionId));
+        if (destination == null) destination = player.level().getServer().overworld();
 
         double x = data.getDouble(RETURN_X).orElse(0.0D);
         double y = data.getDouble(RETURN_Y).orElse(0.0D);
