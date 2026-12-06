@@ -72,9 +72,10 @@ public final class DeathTrialEvents {
         player.getFoodData().setFoodLevel(20);
         player.getFoodData().setSaturation(5.0F);
         buildCourse(trial);
-        player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
+        player.teleportTo(trial, 0.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
         player.setDeltaMovement(Vec3.ZERO);
         player.sendSystemMessage(Component.translatable("deathtrial.message.entered"));
+        player.sendSystemMessage(Component.literal("Livello 1/10").withStyle(ChatFormatting.GOLD));
     }
 
     @SubscribeEvent
@@ -91,21 +92,23 @@ public final class DeathTrialEvents {
         if (!player.level().dimension().equals(LAST_TRIAL)) {
             ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
             if (trial != null) {
-                player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
+                player.teleportTo(trial, 0.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
                 data.putInt(STAGE, 0);
                 player.sendSystemMessage(Component.translatable("deathtrial.message.cannot_leave"));
             }
             return;
         }
 
-        int stage = Math.min(10, Math.max(1, (int) (player.getX() / 24.0D) + 1));
-        int previousStage = data.getInt(STAGE).orElse(0);
-        if (stage != previousStage) {
-            data.putInt(STAGE, stage);
-            player.sendSystemMessage(Component.literal("Livello " + stage + "/10").withStyle(ChatFormatting.GOLD));
+        int currentStage = data.getInt(STAGE).orElse(1);
+        int nextStage = currentStage + 1;
+        if (nextStage <= 10) {
+            int[] checkpoint = getPlatformPosition(nextStage * 12 - 1);
+            if (isStandingOnPlatform(player, checkpoint)) {
+                data.putInt(STAGE, nextStage);
+                player.sendSystemMessage(Component.literal("Livello " + nextStage + "/10").withStyle(ChatFormatting.GOLD));
+                if (nextStage == 10) completeTrial(player);
+            }
         }
-
-        if (player.getX() >= 240.0D && player.getY() >= 66.0D) completeTrial(player);
     }
 
     @SubscribeEvent
@@ -160,31 +163,81 @@ public final class DeathTrialEvents {
     }
 
     private static void buildCourse(ServerLevel level) {
-        // Nuovo marker versione 2: ricostruisce il percorso lungo senza creare altre dimensioni.
-        BlockPos marker = new BlockPos(0, 62, 0);
+        // Marker versione 3: il nuovo percorso viene generato una sola volta
+        // nella dimensione deathtrial:last_trial.
+        BlockPos marker = new BlockPos(0, 60, 0);
         if (level.getBlockState(marker).is(Blocks.BEDROCK)) return;
 
-        BlockState platform = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState separator = Blocks.GOLD_BLOCK.defaultBlockState();
-
-        // Dieci livelli consecutivi nella stessa dimensione.
-        // Ogni livello ha quattro piattaforme larghe, con piccoli salti facili.
-        for (int stage = 0; stage < 10; stage++) {
-            int startX = stage * 24;
-            int baseY = 64 + (stage % 3 == 2 ? 1 : 0);
-            for (int platformIndex = 0; platformIndex < 4; platformIndex++) {
-                int x = startX + platformIndex * 6;
-                int y = baseY + (platformIndex % 2);
-                placePlatform(level, platform, x, y, -1, 4, 4);
-            }
-            // Striscia dorata di separazione tra un livello e il successivo.
-            if (stage < 9) {
-                placePlatform(level, separator, startX + 22, 63, -1, 2, 4);
+        // Rimuove soltanto la vecchia corsia rettilinea della versione precedente.
+        for (int x = 0; x <= 247; x++) {
+            for (int y = 63; y <= 70; y++) {
+                for (int z = -2; z <= 3; z++) {
+                    level.setBlock(new BlockPos(x, y, z), Blocks.AIR.defaultBlockState(), 3);
+                }
             }
         }
 
-        placePlatform(level, separator, 240, 65, -1, 6, 4);
+        BlockState[] themes = {
+                Blocks.STONE_BRICKS.defaultBlockState(),
+                Blocks.MOSSY_STONE_BRICKS.defaultBlockState(),
+                Blocks.DEEPSLATE_BRICKS.defaultBlockState(),
+                Blocks.PRISMARINE_BRICKS.defaultBlockState(),
+                Blocks.END_STONE_BRICKS.defaultBlockState(),
+                Blocks.NETHER_BRICKS.defaultBlockState(),
+                Blocks.QUARTZ_BLOCK.defaultBlockState(),
+                Blocks.PURPUR_BLOCK.defaultBlockState(),
+                Blocks.RED_NETHER_BRICKS.defaultBlockState(),
+                Blocks.AMETHYST_BLOCK.defaultBlockState()
+        };
+        BlockState stageMarker = Blocks.GOLD_BLOCK.defaultBlockState();
+
+        // 10 livelli da 12 salti ciascuno: 120 piattaforme 2x2.
+        // Il percorso sale lentamente e gira attorno a un asse, come una torre a spirale.
+        for (int index = 0; index < 120; index++) {
+            int[] position = getPlatformPosition(index);
+            int stage = index / 12;
+            BlockState block = (index + 1) % 12 == 0 ? stageMarker : themes[stage];
+            placePlatform(level, block, position[0], position[1], position[2], 2, 2);
+        }
+
         level.setBlock(marker, Blocks.BEDROCK.defaultBlockState(), 3);
+    }
+
+    // Restituisce la posizione della piattaforma in una spirale quadrata.
+    // Ogni piattaforma successiva è distante 3 blocchi: con piattaforme 2x2
+    // rimane un solo blocco vuoto tra un salto e il successivo.
+    private static int[] getPlatformPosition(int targetIndex) {
+        int x = 0;
+        int z = 0;
+        int direction = 0;
+        int runLength = 1;
+        int stepsInRun = 0;
+        int runsAtLength = 0;
+        int[][] directions = {{1, 0}, {0, 1}, {-1, 0}, {0, -1}};
+
+        for (int index = 0; index < targetIndex; index++) {
+            x += directions[direction][0] * 3;
+            z += directions[direction][1] * 3;
+            stepsInRun++;
+            if (stepsInRun == runLength) {
+                direction = (direction + 1) % 4;
+                stepsInRun = 0;
+                runsAtLength++;
+                if (runsAtLength == 2) {
+                    runLength++;
+                    runsAtLength = 0;
+                }
+            }
+        }
+
+        return new int[] {x, 64 + targetIndex / 3, z};
+    }
+
+    private static boolean isStandingOnPlatform(ServerPlayer player, int[] platform) {
+        BlockPos feet = player.blockPosition();
+        return feet.getX() >= platform[0] && feet.getX() < platform[0] + 2
+                && feet.getZ() >= platform[2] && feet.getZ() < platform[2] + 2
+                && feet.getY() >= platform[1] + 1 && feet.getY() <= platform[1] + 2;
     }
 
     private static void placePlatform(ServerLevel level, BlockState state, int x, int y, int z, int width, int depth) {
