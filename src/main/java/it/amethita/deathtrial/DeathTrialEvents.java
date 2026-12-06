@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.level.block.BreakBlockEvent;
 import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class DeathTrialEvents {
-    private static final ResourceKey<Level> LAST_TRIAL = ResourceKey.create(
+    static final ResourceKey<Level> LAST_TRIAL = ResourceKey.create(
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(DeathTrial.MOD_ID, "last_trial"));
     private static final String IN_TRIAL = "deathtrial_in_trial";
     private static final String FAILED = "deathtrial_failed";
