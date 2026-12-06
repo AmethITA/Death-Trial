@@ -2,6 +2,8 @@ package it.amethita.deathtrial;
 
 import java.util.Set;
 
+import net.minecraft.ChatFormatting;
+
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -127,7 +129,7 @@ public final class DeathTrialEvents {
     private static void failTrial(ServerPlayer player) {
         player.getPersistentData().putBoolean(FAILED, true);
         player.getPersistentData().putBoolean(IN_TRIAL, false);
-        player.connection.disconnect(Component.literal("Hai fallito l'Ultima Prova."));
+        player.connection.disconnect(Component.literal("Hai fallito l'Ultima Prova.").withStyle(ChatFormatting.DARK_RED));
     }
 
     private static void completeTrial(ServerPlayer player) {
@@ -146,7 +148,7 @@ public final class DeathTrialEvents {
         player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
         player.setHealth(player.getMaxHealth());
         player.setDeltaMovement(Vec3.ZERO);
-        player.sendSystemMessage(Component.literal("Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità."));
+        player.sendSystemMessage(Component.literal("Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità.").withStyle(ChatFormatting.DARK_RED));
     }
 
     private static void buildCourse(ServerLevel level) {
