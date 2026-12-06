@@ -34,9 +34,13 @@ jobs:
           path: build/libs/deathtrial-*.jar
           if-no-files-found: error
           retention-days: 30
-      - name: Publish GitHub release on version tag
-        if: startsWith(github.ref, 'refs/tags/v')
+      - name: Publish latest downloadable JAR
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
+          tag_name: latest-build
+          name: Death Trial - Latest build
+          prerelease: true
+          overwrite_files: true
           files: build/libs/deathtrial-*.jar
           generate_release_notes: true
