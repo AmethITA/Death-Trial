@@ -7,5 +7,6 @@
   "deathtrial.message.victory": "You have overcome The Last Trial. You have been granted a second chance.",
   "item.deathtrial.return_totem": "Return Totem",
   "deathtrial.return_totem.used": "The Return Totem brought you back to your respawn point.",
-  "deathtrial.return_totem.blocked": "You cannot use the Return Totem during The Last Trial."
+  "deathtrial.return_totem.blocked": "You cannot use the Return Totem during The Last Trial.",
+  "itemGroup.deathtrial.last_trial": "The Last Trial"
 }
