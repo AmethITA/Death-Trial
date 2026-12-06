@@ -36,6 +36,7 @@ public final class DeathTrialEvents {
     private static final String RETURN_YAW = "deathtrial_return_yaw";
     private static final String RETURN_PITCH = "deathtrial_return_pitch";
     private static final String TOTEM_PENDING = "deathtrial_totem_pending";
+    private static final String RETURN_TO_SPAWN_PENDING = "deathtrial_return_to_spawn_pending";
     private static final String RETURN_TOTEM_ANIMATION = "deathtrial_return_totem_animation";
 
     @SubscribeEvent
@@ -77,8 +78,13 @@ public final class DeathTrialEvents {
             return;
         }
 
-        // Il Totem viene consumato normalmente da Minecraft. La prova inizia al tick
-        // successivo, dopo che l'attivazione vanilla e la sua animazione sono state eseguite.
+        // Il nostro Totem personalizzato salva il giocatore e lo riporta al suo
+        // punto di respawn. Il Totem vanilla continua invece ad avviare l'Ultima Prova.
+        if (event.getTotem().is(ModItems.RETURN_TOTEM.get())) {
+            data.putBoolean(RETURN_TO_SPAWN_PENDING, true);
+            return;
+        }
+
         saveReturnPosition(player);
         data.putBoolean(RETURN_TOTEM_ANIMATION, true);
         data.putBoolean(TOTEM_PENDING, true);
@@ -88,6 +94,13 @@ public final class DeathTrialEvents {
     public void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var data = player.getPersistentData();
+
+        if (data.getBoolean(RETURN_TO_SPAWN_PENDING).orElse(false)) {
+            data.putBoolean(RETURN_TO_SPAWN_PENDING, false);
+            ReturnTotemItem.returnToSpawn(player);
+            player.sendSystemMessage(Component.translatable("deathtrial.return_totem.used"));
+            return;
+        }
 
         if (data.getBoolean(TOTEM_PENDING).orElse(false)) {
             ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
