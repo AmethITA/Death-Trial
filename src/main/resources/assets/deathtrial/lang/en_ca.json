@@ -1,0 +1,8 @@
+{
+  "deathtrial.dimension.last_trial": "The Last Trial",
+  "deathtrial.message.entered": "Your first death has brought you to the Last Trial. Complete the parkour to earn a second chance.",
+  "deathtrial.message.cannot_leave": "You cannot leave the Last Trial until you complete it.",
+  "deathtrial.message.failed": "You failed the Last Trial.",
+  "deathtrial.message.world_locked": "This world is locked: you failed the Last Trial.",
+  "deathtrial.message.victory": "You have overcome the Last Trial. You have been granted a second chance."
+}
