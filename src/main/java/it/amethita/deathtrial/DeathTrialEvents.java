@@ -89,7 +89,6 @@ public final class DeathTrialEvents {
         if (!player.level().dimension().equals(LAST_TRIAL)) {
             ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
             if (trial != null) {
-                buildCourse(trial);
                 player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
                 player.sendSystemMessage(Component.literal("Non puoi lasciare The Last Trial prima di averla completata."));
             }
@@ -151,6 +150,10 @@ public final class DeathTrialEvents {
     }
 
     private static void buildCourse(ServerLevel level) {
+        // Marker persistente: evita di riscrivere tutte le piattaforme a ogni ingresso.
+        BlockPos marker = new BlockPos(0, 63, 0);
+        if (level.getBlockState(marker).is(Blocks.BEDROCK)) return;
+
         BlockState platform = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
         BlockState goal = Blocks.GOLD_BLOCK.defaultBlockState();
         placePlatform(level, platform, 0, 64, 0, 3, 3);
@@ -161,7 +164,7 @@ public final class DeathTrialEvents {
         };
         for (int[] jump : jumps) placePlatform(level, platform, jump[0], jump[1], jump[2], jump[3], jump[3]);
         placePlatform(level, goal, 52, 77, 0, 3, 3);
-
+        level.setBlock(marker, Blocks.BEDROCK.defaultBlockState(), 3);
     }
 
     private static void placePlatform(ServerLevel level, BlockState state, int x, int y, int z, int width, int depth) {
