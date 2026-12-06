@@ -1,12 +1,16 @@
 {
   "deathtrial.dimension.last_trial": "The Last Trial",
-  "deathtrial.message.entered": "Your first death has led you to The Last Trial. Complete the parkour to earn a second chance.",
+  "deathtrial.message.entered": "Your death has led you to The Last Trial. Complete the course to earn another chance.",
   "deathtrial.message.cannot_leave": "You cannot leave The Last Trial before completing it.",
-  "deathtrial.message.failed": "You have failed The Last Trial.",
-  "deathtrial.message.world_locked": "This world is locked: you have failed The Last Trial.",
+  "deathtrial.message.failed": "You have used all four chances. This world is lost.",
+  "deathtrial.message.world_locked": "This world is lost: you have used all four chances.",
   "deathtrial.message.victory": "You have overcome The Last Trial. You have been granted a second chance.",
   "item.deathtrial.return_totem": "Return Totem",
   "deathtrial.return_totem.used": "The Return Totem brought you back to your respawn point.",
   "deathtrial.return_totem.blocked": "You cannot use the Return Totem during The Last Trial.",
-  "itemGroup.deathtrial.last_trial": "The Last Trial"
+  "itemGroup.deathtrial.last_trial": "The Last Trial",
+  "deathtrial.message.opportunity_1": "We have granted you your first chance. Do not waste it!",
+  "deathtrial.message.opportunity_2": "We have given you a second chance. Prove that you can make it!",
+  "deathtrial.message.opportunity_3": "This is your third chance. Be careful!",
+  "deathtrial.message.opportunity_4": "This is your fourth and final chance. If you die again, this world will be lost!"
 }
