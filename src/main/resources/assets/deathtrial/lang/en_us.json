@@ -1,8 +1,11 @@
 {
   "deathtrial.dimension.last_trial": "The Last Trial",
-  "deathtrial.message.entered": "Your first death has brought you to the Last Trial. Complete the parkour to earn a second chance.",
-  "deathtrial.message.cannot_leave": "You cannot leave the Last Trial until you complete it.",
-  "deathtrial.message.failed": "You failed the Last Trial.",
-  "deathtrial.message.world_locked": "This world is locked: you failed the Last Trial.",
-  "deathtrial.message.victory": "You have overcome the Last Trial. You have been granted a second chance."
+  "deathtrial.message.entered": "Your first death has led you to The Last Trial. Complete the parkour to earn a second chance.",
+  "deathtrial.message.cannot_leave": "You cannot leave The Last Trial before completing it.",
+  "deathtrial.message.failed": "You have failed The Last Trial.",
+  "deathtrial.message.world_locked": "This world is locked: you have failed The Last Trial.",
+  "deathtrial.message.victory": "You have overcome The Last Trial. You have been granted a second chance.",
+  "item.deathtrial.return_totem": "Return Totem",
+  "deathtrial.return_totem.used": "The Return Totem brought you back to your respawn point.",
+  "deathtrial.return_totem.blocked": "You cannot use the Return Totem during The Last Trial."
 }

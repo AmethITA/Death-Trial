@@ -4,5 +4,8 @@
   "deathtrial.message.cannot_leave": "Non puoi lasciare l'Ultima Prova prima di averla completata.",
   "deathtrial.message.failed": "Hai fallito l'Ultima Prova.",
   "deathtrial.message.world_locked": "Questo mondo è bloccato: hai fallito l'Ultima Prova.",
-  "deathtrial.message.victory": "Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità."
+  "deathtrial.message.victory": "Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità.",
+  "item.deathtrial.return_totem": "Totem del Ritorno",
+  "deathtrial.return_totem.used": "Il Totem del Ritorno ti ha riportato al tuo punto di rinascita.",
+  "deathtrial.return_totem.blocked": "Non puoi usare il Totem del Ritorno durante l'Ultima Prova."
 }
