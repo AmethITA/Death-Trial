@@ -10,6 +10,12 @@ on:
 permissions:
   contents: write
 
+# Serializza build e pubblicazione della release "latest-build":
+# evita conflitti quando più commit vengono inviati in rapida successione.
+concurrency:
+  group: death-trial-${{ github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
