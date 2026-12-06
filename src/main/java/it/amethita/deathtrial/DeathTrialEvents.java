@@ -144,7 +144,7 @@ public final class DeathTrialEvents {
             int[] checkpoint = getPlatformPosition(nextStage * 12 - 1);
             if (isStandingOnPlatform(player, checkpoint)) {
                 data.putInt(STAGE, nextStage);
-                player.sendSystemMessage(Component.literal("Livello " + nextStage + "/10").withStyle(ChatFormatting.GOLD));
+                player.sendSystemMessage(Component.translatable("deathtrial.message.stage_progress", nextStage).withStyle(ChatFormatting.GOLD));
                 if (nextStage == 10) completeTrial(player);
             }
         }
@@ -232,7 +232,7 @@ public final class DeathTrialEvents {
         player.setDeltaMovement(Vec3.ZERO);
         player.sendSystemMessage(Component.translatable("deathtrial.message.opportunity_" + deathCount)
                 .withStyle(ChatFormatting.YELLOW));
-        player.sendSystemMessage(Component.literal("Livello 1/10").withStyle(ChatFormatting.GOLD));
+        player.sendSystemMessage(Component.translatable("deathtrial.message.stage_progress", 1).withStyle(ChatFormatting.GOLD));
     }
 
     private static void buildCourse(ServerLevel level) {
