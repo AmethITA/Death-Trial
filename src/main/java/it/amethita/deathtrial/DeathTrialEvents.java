@@ -3,7 +3,6 @@ package it.amethita.deathtrial;
 import java.util.Set;
 
 import net.minecraft.ChatFormatting;
-
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
@@ -11,7 +10,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.world.entity.Relative;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -29,6 +27,7 @@ public final class DeathTrialEvents {
             Registries.DIMENSION, Identifier.fromNamespaceAndPath(DeathTrial.MOD_ID, "last_trial"));
     private static final String IN_TRIAL = "deathtrial_in_trial";
     private static final String FAILED = "deathtrial_failed";
+    private static final String STAGE = "deathtrial_stage";
     private static final String RETURN_DIMENSION = "deathtrial_return_dimension";
     private static final String RETURN_X = "deathtrial_return_x";
     private static final String RETURN_Y = "deathtrial_return_y";
@@ -67,6 +66,7 @@ public final class DeathTrialEvents {
         data.putFloat(RETURN_YAW, player.getYRot());
         data.putFloat(RETURN_PITCH, player.getXRot());
         data.putBoolean(IN_TRIAL, true);
+        data.putInt(STAGE, 0);
 
         player.setHealth(player.getMaxHealth());
         player.getFoodData().setFoodLevel(20);
@@ -92,12 +92,20 @@ public final class DeathTrialEvents {
             ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
             if (trial != null) {
                 player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
+                data.putInt(STAGE, 0);
                 player.sendSystemMessage(Component.translatable("deathtrial.message.cannot_leave"));
             }
             return;
         }
 
-        if (player.getX() >= 53.0D && player.getY() >= 75.0D) completeTrial(player);
+        int stage = Math.min(10, Math.max(1, (int) (player.getX() / 24.0D) + 1));
+        int previousStage = data.getInt(STAGE).orElse(0);
+        if (stage != previousStage) {
+            data.putInt(STAGE, stage);
+            player.sendSystemMessage(Component.literal("Livello " + stage + "/10").withStyle(ChatFormatting.GOLD));
+        }
+
+        if (player.getX() >= 240.0D && player.getY() >= 66.0D) completeTrial(player);
     }
 
     @SubscribeEvent
@@ -152,20 +160,36 @@ public final class DeathTrialEvents {
     }
 
     private static void buildCourse(ServerLevel level) {
-        // Marker persistente: evita di riscrivere tutte le piattaforme a ogni ingresso.
-        BlockPos marker = new BlockPos(0, 63, 0);
+        // Nuovo marker versione 2: ricostruisce il percorso lungo senza creare altre dimensioni.
+        BlockPos marker = new BlockPos(0, 62, 0);
         if (level.getBlockState(marker).is(Blocks.BEDROCK)) return;
 
-        BlockState platform = Blocks.POLISHED_BLACKSTONE_BRICKS.defaultBlockState();
-        BlockState goal = Blocks.GOLD_BLOCK.defaultBlockState();
-        placePlatform(level, platform, 0, 64, 0, 3, 3);
-        int[][] jumps = {
-                {5, 65, 0, 2}, {10, 66, 2, 2}, {15, 67, -1, 2},
-                {20, 69, 2, 1}, {25, 70, -2, 2}, {30, 72, 1, 1},
-                {35, 73, -2, 1}, {40, 75, 1, 1}, {45, 77, -1, 1}
+        BlockState[] levelBlocks = {
+                Blocks.WHITE_CONCRETE.defaultBlockState(),
+                Blocks.ORANGE_CONCRETE.defaultBlockState(),
+                Blocks.YELLOW_CONCRETE.defaultBlockState(),
+                Blocks.LIME_CONCRETE.defaultBlockState(),
+                Blocks.CYAN_CONCRETE.defaultBlockState(),
+                Blocks.LIGHT_BLUE_CONCRETE.defaultBlockState(),
+                Blocks.BLUE_CONCRETE.defaultBlockState(),
+                Blocks.PURPLE_CONCRETE.defaultBlockState(),
+                Blocks.MAGENTA_CONCRETE.defaultBlockState(),
+                Blocks.RED_CONCRETE.defaultBlockState()
         };
-        for (int[] jump : jumps) placePlatform(level, platform, jump[0], jump[1], jump[2], jump[3], jump[3]);
-        placePlatform(level, goal, 52, 77, 0, 3, 3);
+        int[] baseHeights = {64, 64, 65, 64, 65, 65, 66, 65, 66, 65};
+        int[] heightPattern = {0, 0, 1, 0};
+
+        // Dieci livelli nella stessa dimensione: piattaforme ampie e salti di soli due blocchi.
+        for (int stage = 0; stage < 10; stage++) {
+            int startX = stage * 24;
+            for (int platform = 0; platform < 4; platform++) {
+                int x = startX + platform * 6;
+                int y = baseHeights[stage] + heightPattern[platform];
+                placePlatform(level, levelBlocks[stage], x, y, -1, 4, 4);
+            }
+        }
+
+        placePlatform(level, Blocks.GOLD_BLOCK.defaultBlockState(), 240, 65, -1, 6, 4);
         level.setBlock(marker, Blocks.BEDROCK.defaultBlockState(), 3);
     }
 
