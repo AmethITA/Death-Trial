@@ -6,7 +6,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.Relative;
@@ -24,7 +24,7 @@ import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
 public final class DeathTrialEvents {
     private static final ResourceKey<Level> LAST_TRIAL = ResourceKey.create(
-            Registries.DIMENSION, ResourceLocation.fromNamespaceAndPath(DeathTrial.MOD_ID, "last_trial"));
+            Registries.DIMENSION, Identifier.fromNamespaceAndPath(DeathTrial.MOD_ID, "last_trial"));
     private static final String IN_TRIAL = "deathtrial_in_trial";
     private static final String FAILED = "deathtrial_failed";
     private static final String RETURN_DIMENSION = "deathtrial_return_dimension";
@@ -44,13 +44,13 @@ public final class DeathTrialEvents {
             return;
         }
 
-        if (player.getPersistentData().getBoolean(FAILED)) {
+        if (player.getPersistentData().getBoolean(FAILED).orElse(false)) {
             event.setCanceled(true);
             player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
             return;
         }
 
-        ServerLevel trial = player.getServer().getLevel(LAST_TRIAL);
+        ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
         if (trial == null) {
             DeathTrial.LOGGER.error("Dimensione deathtrial:last_trial non caricata. Controlla i file datapack della mod.");
             return;
@@ -58,7 +58,7 @@ public final class DeathTrialEvents {
 
         event.setCanceled(true);
         var data = player.getPersistentData();
-        data.putString(RETURN_DIMENSION, player.level().dimension().location().toString());
+        data.putString(RETURN_DIMENSION, player.level().dimension().identifier().toString());
         data.putDouble(RETURN_X, player.getX());
         data.putDouble(RETURN_Y, player.getY());
         data.putDouble(RETURN_Z, player.getZ());
@@ -84,7 +84,7 @@ public final class DeathTrialEvents {
             player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
             return;
         }
-        if (!data.getBoolean(IN_TRIAL)) return;
+        if (!data.getBoolean(IN_TRIAL).orElse(false)) return;
 
         if (!player.level().dimension().equals(LAST_TRIAL)) {
             ServerLevel trial = player.getServer().getLevel(LAST_TRIAL);
@@ -134,16 +134,16 @@ public final class DeathTrialEvents {
     private static void completeTrial(ServerPlayer player) {
         var data = player.getPersistentData();
         data.putBoolean(IN_TRIAL, false);
-        ResourceLocation dimensionId = ResourceLocation.tryParse(data.getString(RETURN_DIMENSION));
+        ResourceLocation dimensionId = Identifier.tryParse(data.getString(RETURN_DIMENSION).orElse(""));
         ServerLevel destination = dimensionId == null ? player.getServer().overworld()
                 : player.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dimensionId));
         if (destination == null) destination = player.getServer().overworld();
 
-        double x = data.getDouble(RETURN_X);
-        double y = data.getDouble(RETURN_Y);
-        double z = data.getDouble(RETURN_Z);
-        float yaw = data.getFloat(RETURN_YAW);
-        float pitch = data.getFloat(RETURN_PITCH);
+        double x = data.getDouble(RETURN_X).orElse(0.0D);
+        double y = data.getDouble(RETURN_Y).orElse(0.0D);
+        double z = data.getDouble(RETURN_Z).orElse(0.0D);
+        float yaw = data.getFloat(RETURN_YAW).orElse(0.0F);
+        float pitch = data.getFloat(RETURN_PITCH).orElse(0.0F);
         player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
         player.setHealth(player.getMaxHealth());
         player.setDeltaMovement(Vec3.ZERO);
