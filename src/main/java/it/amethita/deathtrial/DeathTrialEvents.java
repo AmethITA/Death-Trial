@@ -69,7 +69,7 @@ public final class DeathTrialEvents {
         player.getFoodData().setFoodLevel(20);
         player.getFoodData().setSaturation(5.0F);
         buildCourse(trial);
-        player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F);
+        player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
         player.setDeltaMovement(Vec3.ZERO);
         player.sendSystemMessage(Component.literal("La tua prima morte ti ha condotto a The Last Trial. Completa il parkour per ottenere una seconda possibilità."));
     }
@@ -89,14 +89,14 @@ public final class DeathTrialEvents {
             ServerLevel trial = player.getServer().getLevel(LAST_TRIAL);
             if (trial != null) {
                 buildCourse(trial);
-                player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F);
+                player.teleportTo(trial, 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
                 player.sendSystemMessage(Component.literal("Non puoi lasciare The Last Trial prima di averla completata."));
             }
             return;
         }
 
         if (player.getY() < 45.0D) {
-            player.teleportTo((ServerLevel) player.level(), 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F);
+            player.teleportTo((ServerLevel) player.level(), 1.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
             player.setDeltaMovement(Vec3.ZERO);
         }
 
@@ -141,7 +141,7 @@ public final class DeathTrialEvents {
         double z = data.getDouble(RETURN_Z);
         float yaw = data.getFloat(RETURN_YAW);
         float pitch = data.getFloat(RETURN_PITCH);
-        player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch);
+        player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
         player.setHealth(player.getMaxHealth());
         player.setDeltaMovement(Vec3.ZERO);
         player.sendSystemMessage(Component.literal("Hai superato l'Ultima Prova. Ti è stata concessa una seconda possibilità."));
