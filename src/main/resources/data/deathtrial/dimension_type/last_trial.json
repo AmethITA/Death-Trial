@@ -1,10 +1,10 @@
 {
-  "ambient_light": 0.0,
+  "ambient_light": 0.22,
   "attributes": {
-    "minecraft:visual/fog_color": "#181318",
-    "minecraft:visual/sky_color": "#000000",
-    "minecraft:visual/ambient_light_color": "#0a0a0a",
-    "minecraft:visual/sky_light_factor": 0.0,
+    "minecraft:visual/fog_color": "#302630",
+    "minecraft:visual/sky_color": "#29232d",
+    "minecraft:visual/ambient_light_color": "#777078",
+    "minecraft:visual/sky_light_factor": 0.35,
     "minecraft:gameplay/bed_rule": {
       "can_set_spawn": "never",
       "can_sleep": "never",
