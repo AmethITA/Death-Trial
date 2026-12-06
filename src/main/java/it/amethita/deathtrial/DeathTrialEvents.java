@@ -80,7 +80,7 @@ public final class DeathTrialEvents {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var data = player.getPersistentData();
 
-        if (data.getBoolean(FAILED)) {
+        if (data.getBoolean(FAILED).orElse(false)) {
             player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
             return;
         }
@@ -101,7 +101,7 @@ public final class DeathTrialEvents {
 
     @SubscribeEvent
     public void onLogin(PlayerEvent.PlayerLoggedInEvent event) {
-        if (event.getEntity() instanceof ServerPlayer player && player.getPersistentData().getBoolean(FAILED)) {
+        if (event.getEntity() instanceof ServerPlayer player && player.getPersistentData().getBoolean(FAILED).orElse(false)) {
             player.connection.disconnect(Component.literal("Questo mondo è bloccato: hai fallito l'Ultima Prova."));
         }
     }
@@ -134,7 +134,7 @@ public final class DeathTrialEvents {
     private static void completeTrial(ServerPlayer player) {
         var data = player.getPersistentData();
         data.putBoolean(IN_TRIAL, false);
-        ResourceLocation dimensionId = Identifier.tryParse(data.getString(RETURN_DIMENSION).orElse(""));
+        Identifier dimensionId = Identifier.tryParse(data.getString(RETURN_DIMENSION).orElse(""));
         ServerLevel destination = dimensionId == null ? player.getServer().overworld()
                 : player.getServer().getLevel(ResourceKey.create(Registries.DIMENSION, dimensionId));
         if (destination == null) destination = player.getServer().overworld();
