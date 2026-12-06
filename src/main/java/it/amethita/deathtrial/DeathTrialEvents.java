@@ -16,6 +16,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDeathEvent;
+import net.neoforged.neoforge.event.entity.living.LivingUseTotemEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.event.level.BlockEvent;
@@ -34,6 +35,8 @@ public final class DeathTrialEvents {
     private static final String RETURN_Z = "deathtrial_return_z";
     private static final String RETURN_YAW = "deathtrial_return_yaw";
     private static final String RETURN_PITCH = "deathtrial_return_pitch";
+    private static final String TOTEM_PENDING = "deathtrial_totem_pending";
+    private static final String RETURN_TOTEM_ANIMATION = "deathtrial_return_totem_animation";
 
     @SubscribeEvent
     public void onDeath(LivingDeathEvent event) {
@@ -58,30 +61,44 @@ public final class DeathTrialEvents {
         }
 
         event.setCanceled(true);
-        var data = player.getPersistentData();
-        data.putString(RETURN_DIMENSION, player.level().dimension().identifier().toString());
-        data.putDouble(RETURN_X, player.getX());
-        data.putDouble(RETURN_Y, player.getY());
-        data.putDouble(RETURN_Z, player.getZ());
-        data.putFloat(RETURN_YAW, player.getYRot());
-        data.putFloat(RETURN_PITCH, player.getXRot());
-        data.putBoolean(IN_TRIAL, true);
-        data.putInt(STAGE, 0);
+        saveReturnPosition(player);
+        startTrial(player, trial);
+    }
 
-        player.setHealth(player.getMaxHealth());
-        player.getFoodData().setFoodLevel(20);
-        player.getFoodData().setSaturation(5.0F);
-        buildCourse(trial);
-        player.teleportTo(trial, 0.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
-        player.setDeltaMovement(Vec3.ZERO);
-        player.sendSystemMessage(Component.translatable("deathtrial.message.entered"));
-        player.sendSystemMessage(Component.literal("Livello 1/10").withStyle(ChatFormatting.GOLD));
+    @SubscribeEvent
+    public void onTotemUse(LivingUseTotemEvent event) {
+        if (!(event.getEntity() instanceof ServerPlayer player)) return;
+
+        var data = player.getPersistentData();
+        // Nella prova il Totem non può salvare il giocatore: la morte fa fallire la prova.
+        if (player.level().dimension().equals(LAST_TRIAL) || data.getBoolean(IN_TRIAL).orElse(false)
+                || data.getBoolean(FAILED).orElse(false)) {
+            event.setCanceled(true);
+            return;
+        }
+
+        // Il Totem viene consumato normalmente da Minecraft. La prova inizia al tick
+        // successivo, dopo che l'attivazione vanilla e la sua animazione sono state eseguite.
+        saveReturnPosition(player);
+        data.putBoolean(RETURN_TOTEM_ANIMATION, true);
+        data.putBoolean(TOTEM_PENDING, true);
     }
 
     @SubscribeEvent
     public void onPlayerTick(PlayerTickEvent.Post event) {
         if (!(event.getEntity() instanceof ServerPlayer player)) return;
         var data = player.getPersistentData();
+
+        if (data.getBoolean(TOTEM_PENDING).orElse(false)) {
+            ServerLevel trial = player.level().getServer().getLevel(LAST_TRIAL);
+            data.putBoolean(TOTEM_PENDING, false);
+            if (trial != null) {
+                startTrial(player, trial);
+            } else {
+                DeathTrial.LOGGER.error("Dimensione deathtrial:last_trial non caricata. Impossibile avviare la prova dopo il Totem.");
+            }
+            return;
+        }
 
         if (data.getBoolean(FAILED).orElse(false)) {
             player.connection.disconnect(Component.translatable("deathtrial.message.world_locked"));
@@ -159,7 +176,40 @@ public final class DeathTrialEvents {
         player.teleportTo(destination, x, y, z, Set.of(), yaw, pitch, true);
         player.setHealth(player.getMaxHealth());
         player.setDeltaMovement(Vec3.ZERO);
+
+        // Riproduce l'evento visivo vanilla del Totem soltanto se la prova era iniziata
+        // perché un Totem aveva appena salvato il giocatore dalla morte.
+        if (data.getBoolean(RETURN_TOTEM_ANIMATION).orElse(false)) {
+            destination.broadcastEntityEvent(player, (byte) 35);
+            data.putBoolean(RETURN_TOTEM_ANIMATION, false);
+        }
+
         player.sendSystemMessage(Component.translatable("deathtrial.message.victory").withStyle(ChatFormatting.DARK_RED));
+    }
+
+    private static void saveReturnPosition(ServerPlayer player) {
+        var data = player.getPersistentData();
+        data.putString(RETURN_DIMENSION, player.level().dimension().identifier().toString());
+        data.putDouble(RETURN_X, player.getX());
+        data.putDouble(RETURN_Y, player.getY());
+        data.putDouble(RETURN_Z, player.getZ());
+        data.putFloat(RETURN_YAW, player.getYRot());
+        data.putFloat(RETURN_PITCH, player.getXRot());
+    }
+
+    private static void startTrial(ServerPlayer player, ServerLevel trial) {
+        var data = player.getPersistentData();
+        data.putBoolean(IN_TRIAL, true);
+        data.putInt(STAGE, 0);
+
+        player.setHealth(player.getMaxHealth());
+        player.getFoodData().setFoodLevel(20);
+        player.getFoodData().setSaturation(5.0F);
+        buildCourse(trial);
+        player.teleportTo(trial, 0.5D, 65.0D, 0.5D, Set.of(), 0.0F, 0.0F, true);
+        player.setDeltaMovement(Vec3.ZERO);
+        player.sendSystemMessage(Component.translatable("deathtrial.message.entered"));
+        player.sendSystemMessage(Component.literal("Livello 1/10").withStyle(ChatFormatting.GOLD));
     }
 
     private static void buildCourse(ServerLevel level) {
