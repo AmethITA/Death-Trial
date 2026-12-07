@@ -21,6 +21,8 @@ public final class ModItems {
                     .component(DataComponents.DEATH_PROTECTION, new DeathProtection(List.of()))
     );
 
+    public static final DeferredItem<Item> RUBIN = ITEMS.registerItem("rubin", Item::new);
+
     private ModItems() {
     }
 }
