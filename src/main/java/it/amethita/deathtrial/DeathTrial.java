@@ -28,6 +28,7 @@ public final class DeathTrial {
 
     public DeathTrial(IEventBus modEventBus) {
         ModItems.ITEMS.register(modEventBus);
+        ReturnTotemNetwork.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
         NeoForge.EVENT_BUS.register(new DeathTrialEvents());
     }
