@@ -17,7 +17,7 @@ public final class ReturnTotemClient {
     @SubscribeEvent
     public static void registerPayloadHandler(RegisterClientPayloadHandlersEvent event) {
         event.register(ReturnTotemActivationPayload.TYPE, (payload, context) ->
-                Minecraft.getInstance().gameRenderer.displayItemActivation(
+                Minecraft.getInstance().player.displayItemActivation(
                         ModItems.RETURN_TOTEM.get().getDefaultInstance()
                 )
         );
