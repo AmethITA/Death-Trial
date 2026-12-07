@@ -89,7 +89,7 @@ public final class ReturnTotemItem extends Item {
         player.setDeltaMovement(Vec3.ZERO);
         player.fallDistance = 0.0F;
 
-        destination.broadcastEntityEvent(player, (byte) 35);
+        ReturnTotemNetwork.sendActivation(player);
         player.playSound(SoundEvents.TOTEM_USE, 1.0F, 1.0F);
 
         DustParticleOptions redDust = new DustParticleOptions(0xF20A18, 1.25F);
