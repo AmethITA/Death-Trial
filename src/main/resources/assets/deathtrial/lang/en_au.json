@@ -13,5 +13,6 @@
   "deathtrial.message.opportunity_2": "We've given you a second chance. Show us what you've got!",
   "deathtrial.message.opportunity_3": "This is your third chance. Watch out!",
   "deathtrial.message.opportunity_4": "This is your fourth and final chance. If you die again, this world is gone!",
-  "deathtrial.message.stage_progress": "Level %1$s/10"
+  "deathtrial.message.stage_progress": "Level %1$s/10",
+  "item.deathtrial.rubin": "Rubin"
 }
