@@ -23,11 +23,15 @@ public final class DeathTrial {
             CREATIVE_TABS.register("last_trial", () -> CreativeModeTab.builder()
                     .title(Component.translatable("itemGroup.deathtrial.last_trial"))
                     .icon(() -> ModItems.RETURN_TOTEM.get().getDefaultInstance())
-                    .displayItems((parameters, output) -> output.accept(ModItems.RETURN_TOTEM.get()))
+                    .displayItems((parameters, output) -> {
+                        output.accept(ModItems.RETURN_TOTEM.get());
+                        output.accept(ModItems.RUBIN.get());
+                    })
                     .build());
 
     public DeathTrial(IEventBus modEventBus) {
         ModItems.ITEMS.register(modEventBus);
+        ModLootModifiers.LOOT_MODIFIERS.register(modEventBus);
         ReturnTotemNetwork.register(modEventBus);
         CREATIVE_TABS.register(modEventBus);
         NeoForge.EVENT_BUS.register(new DeathTrialEvents());
